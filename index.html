@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be Well Superpower Adventure - Grade 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Nunito', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(155deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Tactile 3D-style buttons for Grade 1 kids */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.15);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.18);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.15);
+    }
+
+    /* Soft floating background icons */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    /* Smooth card pop-in */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gentle shake on wrong answer */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake {
+      animation: gentleShake 0.36s ease;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Decorative background emojis -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-30">
+    <div class="float-slow absolute top-10 left-6 text-5xl">☁️</div>
+    <div class="float-slow absolute top-24 right-10 text-4xl" style="animation-delay: 1.1s;">⭐</div>
+    <div class="float-slow absolute bottom-16 left-10 text-4xl" style="animation-delay: 2s;">🌱</div>
+    <div class="float-slow absolute bottom-12 right-8 text-5xl" style="animation-delay: 0.7s;">🌈</div>
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-4xl px-4 py-4 sm:py-7">
+    <!-- Persistent Top Header -->
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/95 px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg ring-2 ring-white backdrop-blur">
+      <button id="header-logo-btn" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-2xl shadow-md group-hover:scale-105 transition-transform">
+          🦸‍♀️
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
+            Be Well Superpower Adventure - Grade 1
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-sky-700">
+            Dar Alshewaifat International School • 1st Term Final Revision
+          </p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Sound On/Off Toggle -->
+        <button
+          id="sound-toggle"
+          type="button"
+          aria-label="Toggle sound effects"
+          class="btn-3d flex items-center gap-1.5 rounded-2xl bg-sky-100 px-3.5 py-2.5 text-sm font-extrabold text-sky-900 ring-2 ring-sky-200"
+        >
+          <span id="sound-icon" class="text-lg">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">Sound On</span>
+        </button>
+
+        <!-- Always-visible Home / Menu button -->
+        <button
+          id="home-menu-btn"
+          type="button"
+          class="btn-3d rounded-2xl bg-amber-100 px-3.5 py-2.5 text-sm font-extrabold text-amber-950 ring-2 ring-amber-200"
+        >
+          🏠 Home / Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME / MENU SCREEN -->
+    <section id="home-screen" class="pop-in space-y-6 rounded-3xl bg-white/95 p-5 sm:p-8 shadow-xl ring-4 ring-white">
+      <div class="text-center space-y-2">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-emerald-100 px-4 py-1 text-xs sm:text-sm font-extrabold text-emerald-900">
+          <span>🏫 Dar Alshewaifat International School</span>
+          <span>•</span>
+          <span>Grade 1</span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+          Pick Your Adventure!
+        </h2>
+        <p class="mx-auto max-w-xl text-base sm:text-lg font-semibold text-slate-600">
+          Choose a unit below to practice with stars, sounds, and instant feedback.
+        </p>
+      </div>
+
+      <!-- 3 Main Unit Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Unit 2 Card -->
+        <button
+          type="button"
+          data-unit="unit2"
+          class="unit-card btn-3d flex flex-col items-center justify-between gap-3 rounded-3xl border-4 border-sky-300 bg-gradient-to-b from-sky-50 to-white p-6 text-center hover:border-sky-500"
+        >
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-500 text-4xl shadow-md">
+            🧭
+          </div>
+          <div class="space-y-1">
+            <h3 class="font-display text-2xl font-bold text-sky-950">Unit 2</h3>
+            <p class="font-display text-lg font-semibold text-sky-700">Self-Awareness</p>
+            <p class="text-sm font-bold text-slate-600">20 Questions<br />10 MCQ + 10 True/False</p>
+          </div>
+          <span class="mt-1 inline-block rounded-full bg-sky-600 px-5 py-2 font-display text-base font-bold text-white">
+            Play Unit 2 ▶️
+          </span>
+        </button>
+
+        <!-- Unit 3 Card -->
+        <button
+          type="button"
+          data-unit="unit3"
+          class="unit-card btn-3d flex flex-col items-center justify-between gap-3 rounded-3xl border-4 border-emerald-300 bg-gradient-to-b from-emerald-50 to-white p-6 text-center hover:border-emerald-500"
+        >
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-4xl shadow-md">
+            🌱
+          </div>
+          <div class="space-y-1">
+            <h3 class="font-display text-2xl font-bold text-emerald-950">Unit 3</h3>
+            <p class="font-display text-lg font-semibold text-emerald-700">Planting Kindness</p>
+            <p class="text-sm font-bold text-slate-600">20 Questions<br />10 MCQ + 10 True/False</p>
+          </div>
+          <span class="mt-1 inline-block rounded-full bg-emerald-600 px-5 py-2 font-display text-base font-bold text-white">
+            Play Unit 3 ▶️
+          </span>
+        </button>
+
+        <!-- All 40 Questions Challenge Card -->
+        <button
+          type="button"
+          data-unit="all"
+          class="unit-card btn-3d flex flex-col items-center justify-between gap-3 rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-6 text-center hover:border-amber-500"
+        >
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-4xl shadow-md">
+            🏆
+          </div>
+          <div class="space-y-1">
+            <h3 class="font-display text-2xl font-bold text-amber-950">All Questions</h3>
+            <p class="font-display text-lg font-semibold text-amber-700">Full Challenge</p>
+            <p class="text-sm font-bold text-slate-600">40 Questions<br />Unit 2 + Unit 3 Combined</p>
+          </div>
+          <span class="mt-1 inline-block rounded-full bg-amber-500 px-5 py-2 font-display text-base font-bold text-white">
+            Play All 40 🚀
+          </span>
+        </button>
+      </div>
+
+      <!-- Shuffle Toggle -->
+      <div class="flex justify-center pt-1">
+        <label class="flex cursor-pointer items-center gap-3 rounded-2xl bg-slate-100 px-5 py-3 font-bold text-slate-700 select-none">
+          <input id="shuffle-toggle" type="checkbox" class="h-5 w-5 rounded accent-indigo-600" />
+          <span>Shuffle Question Order</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="game-screen" class="hidden space-y-4">
+      <!-- Unit Title + Filter Tabs + Score Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 p-3 shadow-md ring-2 ring-white">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="active-unit-badge" class="rounded-xl bg-indigo-100 px-3 py-1.5 font-display text-sm sm:text-base font-bold text-indigo-900">
+            🧭 Unit 2
+          </span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-filter="all" id="filter-all-btn" class="filter-btn rounded-xl bg-indigo-600 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-white">All 20</button>
+            <button type="button" data-filter="mcq" id="filter-mcq-btn" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-700">Choose (MCQ)</button>
+            <button type="button" data-filter="tf" id="filter-tf-btn" class="filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-700">True/False</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 px-1 text-sm font-extrabold text-slate-800">
+          <span id="stars-display" class="rounded-xl bg-amber-100 px-3 py-1 text-amber-900">⭐ 0</span>
+          <span id="score-display" class="rounded-xl bg-emerald-100 px-3 py-1 text-emerald-900">🎯 0 pts</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Streak -->
+      <div class="rounded-2xl bg-white/95 px-4 py-3 shadow-md ring-2 ring-amber-200">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-600 mb-1.5">
+          <span id="progress-text">Question 1 of 20</span>
+          <span id="streak-text" class="rounded-full bg-orange-100 px-2.5 py-0.5 text-orange-800">🔥 Streak: 0</span>
+        </div>
+        <div class="h-3.5 w-full overflow-hidden rounded-full bg-slate-200">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-500 via-emerald-400 to-amber-400 transition-all duration-300"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="pop-in rounded-3xl bg-white/95 p-5 sm:p-8 shadow-xl ring-4 ring-white space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="q-meta-badge" class="rounded-full bg-sky-100 px-3.5 py-1 text-xs sm:text-sm font-extrabold text-sky-900">
+            Unit 2 • Q.1 Choose The Correct Answer • #1
+          </span>
+        </div>
+
+        <h2 id="question-text" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-snug"></h2>
+
+        <!-- Options -->
+        <div id="options-container" class="grid grid-cols-1 gap-3.5"></div>
+
+        <!-- Instant Feedback -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-1">
+          <div class="flex items-center gap-2.5">
+            <span id="feedback-emoji" class="text-3xl">🌟</span>
+            <div id="feedback-title" class="font-display text-xl sm:text-2xl font-bold"></div>
+          </div>
+          <p id="feedback-detail" class="text-base font-bold text-slate-700 pl-10"></p>
+        </div>
+
+        <!-- Next Button -->
+        <div class="flex justify-end pt-1">
+          <button
+            id="next-btn"
+            type="button"
+            class="hidden btn-3d rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 px-7 py-3.5 font-display text-xl font-bold text-white"
+          >
+            Next Question ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- END-OF-ROUND SUMMARY SCREEN -->
+    <section id="results-screen" class="hidden pop-in space-y-6 rounded-3xl bg-white/95 p-6 sm:p-8 shadow-xl ring-4 ring-white">
+      <div class="text-center space-y-2">
+        <div id="trophy-emoji" class="text-6xl sm:text-7xl">🏆</div>
+        <h2 id="results-title" class="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+          Superpower Champion!
+        </h2>
+        <p id="results-subtitle" class="text-lg font-bold text-slate-600"></p>
+      </div>
+
+      <div id="results-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="retry-missed-btn"
+          type="button"
+          class="hidden btn-3d rounded-2xl bg-amber-500 px-6 py-3.5 font-display text-lg font-bold text-white"
+        >
+          🔁 Review / Retry Missed Questions
+        </button>
+        <button
+          id="play-again-btn"
+          type="button"
+          class="btn-3d rounded-2xl bg-emerald-500 px-6 py-3.5 font-display text-lg font-bold text-white"
+        >
+          🔄 Play Again
+        </button>
+        <button
+          id="back-units-btn"
+          type="button"
+          class="btn-3d rounded-2xl bg-slate-200 px-6 py-3.5 font-display text-lg font-bold text-slate-800"
+        >
+          🏠 Back to Units Menu
+        </button>
+      </div>
+
+      <!-- Review List -->
+      <div class="space-y-3 pt-2">
+        <h3 class="font-display text-2xl font-bold text-slate-900">📝 Answer Review</h3>
+        <div id="review-list" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EXACT QUESTION BANK (DO NOT CHANGE ANY WORDING, OPTIONS, OR ANSWERS)
+    // =========================================================================
+    const QUESTION_BANK = [
+      // === UNIT 2: Self-Awareness ===
+      // Q.1: Choose The Correct Answer
+      { id: 'u2-mcq-1', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 1, q: 'Self-awareness means knowing _______.', options: ['a) yourself', 'b) your Dad', 'c) your Friend'], answer: 'a) yourself' },
+      { id: 'u2-mcq-2', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 2, q: 'Fahad went to Al-Thumama _______ with his family.', options: ['a) school', 'b) Desert', 'c) shop'], answer: 'b) Desert' },
+      { id: 'u2-mcq-3', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 3, q: 'What did Fahad want to climb?', options: ['a) A tree', 'b) A wall', 'c) A sand hill'], answer: 'c) A sand hill' },
+      { id: 'u2-mcq-4', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 4, q: "Who was Fahad's cousin?", options: ['a) Saoud', 'b) Sarah', 'c) Ali'], answer: 'a) Saoud' },
+      { id: 'u2-mcq-5', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 5, q: 'How did Fahad feel while climbing?', options: ['a) Hungry', 'b) Tired', 'c) Sleepy'], answer: 'b) Tired' },
+      { id: 'u2-mcq-6', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 6, q: 'Fahad climbed the hill _______.', options: ['a) very fast', 'b) in a car', 'c) step by step'], answer: 'c) step by step' },
+      { id: 'u2-mcq-7', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 7, q: 'What did Fahad say when he reached the top?', options: ['a) I did it!', 'b) I give up!', 'c) I cannot try!'], answer: 'a) I did it!' },
+      { id: 'u2-mcq-8', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 8, q: 'Which is a good quality?', options: ['a) Being rude', 'b) Being kind', 'c) Being mean'], answer: 'b) Being kind' },
+      { id: 'u2-mcq-9', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 9, q: 'Which word names a feeling?', options: ['a) Pencil', 'b) Table', 'c) Happy'], answer: 'c) Happy' },
+      { id: 'u2-mcq-10', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 10, q: 'When I make a mistake, I can _______.', options: ['a) try again', 'b) give up', 'c) say mean words'], answer: 'a) try again' },
+
+      // Q.2: Put (√) for True and (x) for False
+      { id: 'u2-tf-1', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 1, q: 'Self-awareness means knowing your feelings and what you like.', answer: true },
+      { id: 'u2-tf-2', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 2, q: 'Fahad wanted to climb a sand hill.', answer: true },
+      { id: 'u2-tf-3', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 3, q: 'Fahad gave up when climbing was hard.', answer: false },
+      { id: 'u2-tf-4', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 4, q: 'Fahad slipped while climbing.', answer: true },
+      { id: 'u2-tf-5', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 5, q: 'Fahad reached the top of the hill.', answer: true },
+      { id: 'u2-tf-6', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 6, q: 'Saoud helped Fahad climb the hill.', answer: false },
+      { id: 'u2-tf-7', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 7, q: 'Being brave and polite are good qualities.', answer: true },
+      { id: 'u2-tf-8', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 8, q: 'I can share my feelings with my family.', answer: true },
+      { id: 'u2-tf-9', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 9, q: 'I should stop trying when I make a mistake.', answer: false },
+      { id: 'u2-tf-10', unit: 'unit2', unitTitle: 'Unit 2: Self-Awareness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 10, q: 'I can say kind words to myself.', answer: true },
+
+      // === UNIT 3: Planting Kindness ===
+      // Q.1: Choose The Correct Answer
+      { id: 'u3-mcq-1', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 1, q: 'Sarah spilled _______ on her homework.', options: ['a) juice', 'b) milk', 'c) water'], answer: 'b) milk' },
+      { id: 'u3-mcq-2', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 2, q: 'How did Sarah feel at first?', options: ['a) Upset', 'b) Excited', 'c) Peaceful'], answer: 'a) Upset' },
+      { id: 'u3-mcq-3', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 3, q: 'What did Sarah say to herself?', options: ['a) I cannot learn.', 'b) I will stop.', "c) It's okay. I can try again."], answer: "c) It's okay. I can try again." },
+      { id: 'u3-mcq-4', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 4, q: 'At recess, Sarah dropped her _______.', options: ['a) book', 'b) ball', 'c) bag'], answer: 'b) ball' },
+      { id: 'u3-mcq-5', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 5, q: "Sarah picked up her friend's _______.", options: ['a) pencil', 'b) shoe', 'c) hat'], answer: 'a) pencil' },
+      { id: 'u3-mcq-6', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 6, q: 'The new student was sitting _______.', options: ['a) with her family', 'b) with Sarah', 'c) alone'], answer: 'c) alone' },
+      { id: 'u3-mcq-7', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 7, q: 'Sarah asked the new student to _______.', options: ['a) go away', 'b) sit with her', 'c) stop playing'], answer: 'b) sit with her' },
+      { id: 'u3-mcq-8', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 8, q: 'Sarah looked in the _______ at night.', options: ['a) mirror', 'b) box', 'c) bag'], answer: 'a) mirror' },
+      { id: 'u3-mcq-9', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 9, q: 'Which words are kind to yourself?', options: ['a) I am clumsy.', 'b) I cannot do it.', 'c) I am learning every day.'], answer: 'c) I am learning every day.' },
+      { id: 'u3-mcq-10', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'mcq', sectionLabel: 'Q.1: Choose The Correct Answer', num: 10, q: "What was Sarah's greatest superpower?", options: ['a) Running fast', 'b) Kindness', 'c) Jumping high'], answer: 'b) Kindness' },
+
+      // Q.2: Put (√) for True and (x) for False
+      { id: 'u3-tf-1', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 1, q: 'Sarah spilled milk on her homework.', answer: true },
+      { id: 'u3-tf-2', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 2, q: 'Sarah stopped trying after spilling the milk.', answer: false },
+      { id: 'u3-tf-3', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 3, q: 'Sarah drew a new picture.', answer: true },
+      { id: 'u3-tf-4', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 4, q: 'Sarah fell at recess and decided to play again.', answer: true },
+      { id: 'u3-tf-5', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 5, q: "Sarah kept her friend's pencil.", answer: false },
+      { id: 'u3-tf-6', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 6, q: 'Sarah ignored the new student.', answer: false },
+      { id: 'u3-tf-7', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 7, q: 'Sarah invited the new student to sit with her.', answer: true },
+      { id: 'u3-tf-8', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 8, q: 'Sarah said kind words to herself in the mirror.', answer: true },
+      { id: 'u3-tf-9', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 9, q: 'I can say sorry when I make a mistake.', answer: true },
+      { id: 'u3-tf-10', unit: 'unit3', unitTitle: 'Unit 3: Planting Kindness', type: 'tf', sectionLabel: 'Q.2: Put (√) for True and (x) for False', num: 10, q: 'Kindness helps friendship and respect grow.', answer: true }
+    ];
+
+    // =========================================================================
+    // WEB AUDIO API SOUND EFFECTS (no external files)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      function tone(freq, duration, type = 'sine', delay = 0, gainVal = 0.12) {
+        const c = ensureCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(gainVal, c.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration + 0.03);
+      }
+
+      return {
+        toggle() { enabled = !enabled; return enabled; },
+        click() { tone(520, 0.07, 'triangle', 0, 0.07); },
+        correct() {
+          tone(523.25, 0.12, 'triangle', 0, 0.12);
+          tone(659.25, 0.14, 'triangle', 0.1, 0.12);
+          tone(783.99, 0.24, 'triangle', 0.2, 0.14);
+        },
+        wrong() {
+          tone(300, 0.15, 'sine', 0, 0.1);
+          tone(235, 0.22, 'sine', 0.13, 0.1);
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.12, 0.13));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // CONFETTI CELEBRATION
+    // =========================================================================
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch() {
+        const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+        particles = Array.from({ length: 130 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.5,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.5 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 3,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18
+        }));
+        if (rafId) cancelAnimationFrame(rafId);
+        step();
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        particles = particles.filter(p => p.y < canvas.height + 30);
+        if (particles.length > 0) rafId = requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      return { launch };
+    })();
+
+    // =========================================================================
+    // APP STATE & CONTROLLER
+    // =========================================================================
+    const PRAISE = ['Awesome job!', 'Superstar!', 'Way to go!', 'Brilliant!', 'You did it!'];
+
+    const state = {
+      unit: 'unit2',    // 'unit2' | 'unit3' | 'all'
+      filter: 'all',    // 'all' | 'mcq' | 'tf'
+      shuffle: false,
+      deck: [],
+      index: 0,
+      score: 0,
+      stars: 0,
+      streak: 0,
+      answered: false,
+      history: []
+    };
+
+    const els = {
+      homeScreen: document.getElementById('home-screen'),
+      gameScreen: document.getElementById('game-screen'),
+      resultsScreen: document.getElementById('results-screen'),
+      shuffleToggle: document.getElementById('shuffle-toggle'),
+      activeUnitBadge: document.getElementById('active-unit-badge'),
+      filterAllBtn: document.getElementById('filter-all-btn'),
+      starsDisplay: document.getElementById('stars-display'),
+      scoreDisplay: document.getElementById('score-display'),
+      progressText: document.getElementById('progress-text'),
+      streakText: document.getElementById('streak-text'),
+      progressBar: document.getElementById('progress-bar'),
+      questionCard: document.getElementById('question-card'),
+      qMetaBadge: document.getElementById('q-meta-badge'),
+      questionText: document.getElementById('question-text'),
+      optionsContainer: document.getElementById('options-container'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackEmoji: document.getElementById('feedback-emoji'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackDetail: document.getElementById('feedback-detail'),
+      nextBtn: document.getElementById('next-btn'),
+      trophyEmoji: document.getElementById('trophy-emoji'),
+      resultsTitle: document.getElementById('results-title'),
+      resultsSubtitle: document.getElementById('results-subtitle'),
+      resultsStats: document.getElementById('results-stats'),
+      retryMissedBtn: document.getElementById('retry-missed-btn'),
+      reviewList: document.getElementById('review-list')
+    };
+
+    function showScreen(name) {
+      els.homeScreen.classList.toggle('hidden', name !== 'home');
+      els.gameScreen.classList.toggle('hidden', name !== 'game');
+      els.resultsScreen.classList.toggle('hidden', name !== 'results');
+    }
+
+    function shuffleCopy(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatAnswer(q, val) {
+      if (q.type === 'mcq') return val;
+      return val ? 'True (√)' : 'False (x)';
+    }
+
+    function syncFilterUI() {
+      const totalForUnit = state.unit === 'all' ? 40 : 20;
+      els.filterAllBtn.textContent = `All ${totalForUnit}`;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = active
+          ? 'filter-btn rounded-xl bg-indigo-600 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-white'
+          : 'filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-200';
+      });
+
+      if (state.unit === 'unit2') {
+        els.activeUnitBadge.textContent = '🧭 Unit 2: Self-Awareness';
+        els.activeUnitBadge.className = 'rounded-xl bg-sky-100 px-3 py-1.5 font-display text-sm sm:text-base font-bold text-sky-900';
+      } else if (state.unit === 'unit3') {
+        els.activeUnitBadge.textContent = '🌱 Unit 3: Planting Kindness';
+        els.activeUnitBadge.className = 'rounded-xl bg-emerald-100 px-3 py-1.5 font-display text-sm sm:text-base font-bold text-emerald-900';
+      } else {
+        els.activeUnitBadge.textContent = '🏆 All Questions Challenge';
+        els.activeUnitBadge.className = 'rounded-xl bg-amber-100 px-3 py-1.5 font-display text-sm sm:text-base font-bold text-amber-900';
+      }
+    }
+
+    function startRound(customDeck = null) {
+      SoundFX.click();
+      const base = customDeck
+        ? [...customDeck]
+        : QUESTION_BANK.filter(q => {
+            const unitMatch = state.unit === 'all' || q.unit === state.unit;
+            const typeMatch = state.filter === 'all' || q.type === state.filter;
+            return unitMatch && typeMatch;
+          });
+
+      state.deck = state.shuffle ? shuffleCopy(base) : base;
+      state.index = 0;
+      state.score = 0;
+      state.stars = 0;
+      state.streak = 0;
+      state.history = [];
+
+      syncFilterUI();
+      showScreen('game');
+      renderQuestion();
+    }
+
+    function renderHUD() {
+      els.starsDisplay.textContent = `⭐ ${state.stars}`;
+      els.scoreDisplay.textContent = `🎯 ${state.score} pts`;
+      els.streakText.textContent = `🔥 Streak: ${state.streak}`;
+    }
+
+    function renderQuestion() {
+      const q = state.deck[state.index];
+      const total = state.deck.length;
+      state.answered = false;
+
+      els.progressText.textContent = `Question ${state.index + 1} of ${total}`;
+      els.progressBar.style.width = `${(state.index / total) * 100}%`;
+      els.qMetaBadge.textContent = `${q.unit === 'unit2' ? '🧭' : '🌱'} ${q.unitTitle} • ${q.sectionLabel} • #${q.num}`;
+      els.questionText.textContent = q.q;
+
+      els.feedbackBox.classList.add('hidden');
+      els.nextBtn.classList.add('hidden');
+      els.nextBtn.textContent = state.index === total - 1 ? 'See Summary 🏆' : 'Next Question ➡️';
+
+      els.questionCard.classList.remove('pop-in', 'shake');
+      void els.questionCard.offsetWidth;
+      els.questionCard.classList.add('pop-in');
+
+      renderHUD();
+
+      els.optionsContainer.innerHTML = '';
+      if (q.type === 'mcq') {
+        els.optionsContainer.className = 'grid grid-cols-1 gap-3.5';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn btn-3d w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-5 py-4 text-left font-display text-xl sm:text-2xl font-bold text-slate-900 hover:bg-sky-50 hover:border-sky-400';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => handleAnswer(opt, btn));
+          els.optionsContainer.appendChild(btn);
+        });
+      } else {
+        els.optionsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        [
+          { label: 'True (√)', val: true, cls: 'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100' },
+          { label: 'False (x)', val: false, cls: 'bg-rose-50 border-rose-300 text-rose-950 hover:bg-rose-100' }
+        ].forEach(choice => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `opt-btn btn-3d w-full rounded-2xl border-2 px-5 py-5 text-center font-display text-2xl font-bold ${choice.cls}`;
+          btn.textContent = choice.label;
+          btn.addEventListener('click', () => handleAnswer(choice.val, btn));
+          els.optionsContainer.appendChild(btn);
+        });
+      }
+    }
+
+    function handleAnswer(selected, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.deck[state.index];
+      const isCorrect = selected === q.answer;
+      const allBtns = els.optionsContainer.querySelectorAll('.opt-btn');
+      allBtns.forEach(b => { b.disabled = true; });
+
+      if (isCorrect) {
+        SoundFX.correct();
+        state.streak += 1;
+        state.stars += 1;
+        state.score += 10 + Math.min(state.streak - 1, 3) * 5;
+        const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+
+        clickedBtn.className = 'opt-btn w-full rounded-2xl border-4 border-emerald-500 bg-emerald-500 px-5 py-4 text-center font-display text-xl sm:text-2xl font-bold text-white shadow-md';
+        els.feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50 space-y-1 pop-in';
+        els.feedbackEmoji.textContent = '🌟';
+        els.feedbackTitle.textContent = `${praise} +1 Star`;
+        els.feedbackTitle.className = 'font-display text-xl sm:text-2xl font-bold text-emerald-800';
+        els.feedbackDetail.textContent = `Correct Answer: ${formatAnswer(q, q.answer)}`;
+      } else {
+        SoundFX.wrong();
+        state.streak = 0;
+        els.questionCard.classList.add('shake');
+
+        clickedBtn.className = 'opt-btn w-full rounded-2xl border-4 border-rose-500 bg-rose-500 px-5 py-4 text-center font-display text-xl sm:text-2xl font-bold text-white shadow-md';
+        allBtns.forEach(b => {
+          const isTarget = q.type === 'mcq'
+            ? b.textContent === q.answer
+            : (q.answer === true && b.textContent.includes('True')) || (q.answer === false && b.textContent.includes('False'));
+          if (isTarget) {
+            b.className = 'opt-btn w-full rounded-2xl border-4 border-emerald-500 bg-emerald-100 px-5 py-4 text-center font-display text-xl sm:text-2xl font-bold text-emerald-950';
+          }
+        });
+
+        els.feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-300 bg-rose-50 space-y-1 pop-in';
+        els.feedbackEmoji.textContent = '💪';
+        els.feedbackTitle.textContent = "It's okay! Try again next time!";
+        els.feedbackTitle.className = 'font-display text-xl sm:text-2xl font-bold text-rose-800';
+        els.feedbackDetail.textContent = `Correct Answer: ${formatAnswer(q, q.answer)}`;
+      }
+
+      els.feedbackBox.classList.remove('hidden');
+      els.nextBtn.classList.remove('hidden');
+      state.history.push({ q, selected, isCorrect });
+      renderHUD();
+    }
+
+    function showResults() {
+      els.progressBar.style.width = '100%';
+      showScreen('results');
+      SoundFX.victory();
+      Confetti.launch();
+
+      const total = state.history.length;
+      const correct = state.history.filter(h => h.isCorrect).length;
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      const missed = state.history.filter(h => !h.isCorrect).map(h => h.q);
+
+      els.trophyEmoji.textContent = pct >= 85 ? '🏆' : pct >= 60 ? '🌟' : '💖';
+      els.resultsTitle.textContent = pct >= 85 ? 'Superpower Champion!' : 'Great Revision!';
+      els.resultsSubtitle.textContent = `You answered ${correct} out of ${total} (${pct}%) correctly!`;
+
+      els.resultsStats.innerHTML = `
+        <div class="rounded-2xl bg-amber-50 p-4 border-2 border-amber-200">
+          <div class="text-xs font-extrabold text-amber-700">STARS EARNED</div>
+          <div class="font-display text-3xl font-bold text-amber-950">⭐ ${state.stars}</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 p-4 border-2 border-emerald-200">
+          <div class="text-xs font-extrabold text-emerald-700">TOTAL POINTS</div>
+          <div class="font-display text-3xl font-bold text-emerald-950">${state.score} pts</div>
+        </div>
+        <div class="rounded-2xl bg-sky-50 p-4 border-2 border-sky-200">
+          <div class="text-xs font-extrabold text-sky-700">ACCURACY</div>
+          <div class="font-display text-3xl font-bold text-sky-950">${correct}/${total}</div>
+        </div>
+      `;
+
+      if (missed.length > 0) {
+        els.retryMissedBtn.classList.remove('hidden');
+        els.retryMissedBtn.textContent = `🔁 Review / Retry Missed Questions (${missed.length})`;
+        els.retryMissedBtn.onclick = () => startRound(missed);
+      } else {
+        els.retryMissedBtn.classList.add('hidden');
+      }
+
+      const ordered = [...state.history].sort((a, b) => Number(a.isCorrect) - Number(b.isCorrect));
+      els.reviewList.innerHTML = ordered.map(entry => {
+        const { q, selected, isCorrect } = entry;
+        return `
+          <div class="rounded-2xl border-2 p-4 ${isCorrect ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-300 bg-rose-50'}">
+            <div class="text-xs font-extrabold uppercase ${isCorrect ? 'text-emerald-700' : 'text-rose-700'} mb-1">
+              ${isCorrect ? '✅ Correct' : '❌ Missed'} • ${q.unitTitle} • #${q.num}
+            </div>
+            <p class="font-display text-lg font-bold text-slate-900">${q.q}</p>
+            <p class="mt-1 text-sm font-bold text-slate-700">
+              Your answer: <span class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${formatAnswer(q, selected)}</span>
+              ${!isCorrect ? ` • Correct answer: <span class="text-emerald-800">${formatAnswer(q, q.answer)}</span>` : ''}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Event bindings
+    document.querySelectorAll('.unit-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unit = btn.dataset.unit;
+        state.filter = 'all';
+        startRound();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        startRound();
+      });
+    });
+
+    els.shuffleToggle.addEventListener('change', e => {
+      state.shuffle = e.target.checked;
+    });
+
+    els.nextBtn.addEventListener('click', () => {
+      SoundFX.click();
+      if (state.index < state.deck.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    const goHome = () => {
+      SoundFX.click();
+      showScreen('home');
+    };
+    document.getElementById('home-menu-btn').addEventListener('click', goHome);
+    document.getElementById('header-logo-btn').addEventListener('click', goHome);
+    document.getElementById('back-units-btn').addEventListener('click', goHome);
+    document.getElementById('play-again-btn').addEventListener('click', () => startRound());
+
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = on ? 'Sound On' : 'Muted';
+      if (on) SoundFX.click();
+    });
+  </script>
+</body>
+</html>
